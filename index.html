@@ -53,24 +53,39 @@
   </form>
 
   <script type="module">
-    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+    const msg = document.getElementById("msg");
+    const form = document.getElementById("loginForm");
+    const signupBtn = document.getElementById("signupBtn");
 
     const SUPABASE_URL = "https://andreagovea99.github.io/calendar/";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_qPrhRV1j6fYAOqAgfNQkVg_GEniYaV2";
-    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-    const msg = document.getElementById("msg");
+    let supabase = null;
 
-    const { data: { session } } = await supabase.auth.getSession();
-    if (session) {
-      window.location.replace("./calendario.html");
+    try {
+      const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
+      supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+      const { data: { session }, error } = await supabase.auth.getSession();
+      if (error) msg.textContent = error.message;
+      if (session) window.location.replace("./calendario.html");
+    } catch (err) {
+      msg.textContent = "No se pudo cargar Supabase: " + (err?.message || err);
     }
 
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      e.stopPropagation();
+
+      if (!supabase) {
+        msg.textContent = "Revisa la consola (F12): Supabase no se inicializó.";
+        return;
+      }
+
       msg.textContent = "Verificando...";
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
+
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
         msg.textContent = error.message;
@@ -79,7 +94,12 @@
       window.location.replace("./calendario.html");
     });
 
-    document.getElementById("signupBtn").addEventListener("click", async () => {
+    signupBtn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      if (!supabase) {
+        msg.textContent = "Supabase no está listo.";
+        return;
+      }
       msg.textContent = "";
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
@@ -88,7 +108,9 @@
         return;
       }
       const { error } = await supabase.auth.signUp({ email, password });
-      msg.textContent = error ? error.message : "Cuenta creada. Revisa tu correo si tienes confirmación activa.";
+      msg.textContent = error
+        ? error.message
+        : "Cuenta creada. Revisa tu correo si tienes confirmación activa.";
     });
   </script>
 </body>
