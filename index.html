@@ -3,30 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Calendario Visual de Pendientes</title>
+  <title>Iniciar sesión — Calendario</title>
   <style>
-    :root {
-      --bg: #f4f5f7;
-      --surface: #ffffff;
-      --border: #dfe3e8;
-      --text: #18202a;
-      --muted: #5c6672;
-      --accent: #2563eb;
-    }
-
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f5f7;
+      color: #18202a;
+      padding: 16px;
     }
-
-    .auth-box {
+    .card {
+      width: 100%;
       max-width: 380px;
-      margin: 10vh auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: #fff;
+      border: 1px solid #dfe3e8;
       border-radius: 14px;
       padding: 22px;
       display: flex;
@@ -34,593 +28,68 @@
       gap: 12px;
       box-shadow: 0 12px 30px rgba(0,0,0,0.06);
     }
-    .auth-box h1 { margin: 0; font-size: 1.2rem; }
-    .auth-box p { margin: 0; color: var(--muted); font-size: 0.9rem; }
-    .err { color: #b91c1c; font-size: 0.85rem; min-height: 18px; }
-
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .month-nav, .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .month-title {
-      margin: 0 6px;
-      font-size: 1.2rem;
-      min-width: 190px;
-      text-transform: capitalize;
-    }
-
-    button, select, input {
+    h1 { margin: 0; font-size: 1.25rem; }
+    p { margin: 0; color: #5c6672; font-size: 0.9rem; }
+    input, button {
       font: inherit;
-      border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 7px 11px;
-      background: var(--surface);
-      color: var(--text);
+      padding: 10px 12px;
+      border: 1px solid #dfe3e8;
     }
-
-    button { cursor: pointer; font-weight: 500; }
-    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    button:hover { filter: brightness(0.97); }
-
-    .categories-bar {
-      max-width: 1680px;
-      margin: 12px auto 0;
-      padding: 0 18px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .cat-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 0.83rem;
-      cursor: pointer;
-    }
-
-    .cat-chip.active {
-      border-color: var(--text);
-      font-weight: 600;
-    }
-
-    .cat-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
-
-    main {
-      padding: 12px 18px 28px;
-      max-width: 1680px;
-      margin: 0 auto;
-    }
-
-    .weekdays, .grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .weekdays {
-      gap: 6px;
-      margin-bottom: 6px;
-      font-weight: 600;
-      font-size: 0.85rem;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    .day {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      min-height: 175px;
-      max-height: 255px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .day.other-month { background: #eef0f3; opacity: 0.72; }
-    .day.today { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-
-    .day-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 7px 9px 5px;
-      border-bottom: 1px solid #eef1f4;
-      font-size: 0.88rem;
-      font-weight: 600;
-    }
-
-    .add-mini {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 1.05rem;
-      line-height: 1;
-      padding: 0 4px;
-    }
-
-    .tasks {
-      padding: 6px 7px 8px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1;
-    }
-
-    .task {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding: 6px 8px;
-      border-radius: 8px;
-      border-left: 4px solid var(--accent);
-      background: #f8fafc;
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-
-    .task-top {
-      display: flex;
-      align-items: flex-start;
-      gap: 6px;
-    }
-
-    .task.done .task-title { text-decoration: line-through; opacity: 0.6; }
-    .task-title { flex: 1; word-break: break-word; }
-
-    .task-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      font-size: 0.72rem;
-    }
-
-    .badge {
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      color: var(--text);
-    }
-
-    dialog {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      width: min(440px, 92vw);
-      box-shadow: 0 18px 40px rgba(0,0,0,0.18);
-    }
-
-    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
-    .field label { font-size: 0.85rem; font-weight: 600; color: var(--muted); }
-    .modal-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
-    .danger { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
-    .status-note { font-size: 0.8rem; color: var(--muted); padding: 0 18px; max-width: 1680px; margin: 6px auto 0; }
-
-    @media (max-width: 900px) {
-      .weekdays, .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    
+    button { cursor: pointer; font-weight: 600; background: #fff; }
+    button.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+    .err { color: #b91c1c; font-size: 0.85rem; min-height: 18px; }
   </style>
 </head>
 <body>
-  <section class="auth-box" id="authView">
+  <form class="card" id="loginForm">
     <h1>Acceso privado</h1>
-    <p>Inicia sesión para ver y sincronizar tu calendario en Supabase.</p>
-    <input id="emailInput" type="email" placeholder="correo@ejemplo.com" autocomplete="email" />
-    <input id="passwordInput" type="password" placeholder="Contraseña" autocomplete="current-password" />
-    <button class="primary" id="loginBtn" type="button">Iniciar sesión</button>
+    <p>Inicia sesión para abrir tu calendario.</p>
+    <input id="email" type="email" required placeholder="correo@ejemplo.com" autocomplete="email" />
+    <input id="password" type="password" required placeholder="Contraseña" autocomplete="current-password" />
+    <button class="primary" type="submit">Entrar</button>
     <button id="signupBtn" type="button">Crear cuenta</button>
-    <div class="err" id="authMsg"></div>
-  </section>
-
-  <div id="appView" hidden>
-    <header>
-      <div class="month-nav">
-        <button id="prevMonth" type="button">←</button>
-        <h1 class="month-title" id="monthTitle"></h1>
-        <button id="nextMonth" type="button">→</button>
-        <button id="todayBtn" type="button">Hoy</button>
-      </div>
-
-      <div class="controls">
-        <select id="filterAssignee" aria-label="Filtrar por responsable">
-          <option value="all">Todos los responsables</option>
-        </select>
-        <select id="filterStatus" aria-label="Filtrar por estado">
-          <option value="all">Todos</option>
-          <option value="pending">Pendientes</option>
-          <option value="done">Completados</option>
-        </select>
-        <button id="openCatBtn" type="button">+ Categoría</button>
-        <button class="primary" id="openNewBtn" type="button">+ Pendiente</button>
-        <button id="logoutBtn" type="button">Cerrar sesión</button>
-      </div>
-    </header>
-
-    <div class="categories-bar" id="categoriesBar" aria-label="Categorías desplegadas"></div>
-    <div class="status-note" id="dbStatus">Conectando...</div>
-
-    <main>
-      <div class="weekdays">
-        <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
-      </div>
-      <div class="grid" id="calendarGrid"></div>
-    </main>
-
-    <dialog id="taskDialog">
-      <form method="dialog" id="taskForm">
-        <h2 id="dialogTitle" style="margin:0 0 12px;font-size:1.1rem;">Nuevo pendiente</h2>
-        <input type="hidden" id="taskId" />
-        <div class="field">
-          <label for="taskTitle">Descripción</label>
-          <input id="taskTitle" type="text" required placeholder="Ej. Revisar reporte o cita" />
-        </div>
-        <div class="field">
-          <label for="taskDate">Fecha</label>
-          <input id="taskDate" type="date" required />
-        </div>
-        <div class="field">
-          <label for="taskCat">Categoría</label>
-          <select id="taskCat"></select>
-        </div>
-        <div class="field">
-          <label for="taskAssignee">Responsable</label>
-          <input id="taskAssignee" type="text" placeholder="Ej. Andrea, Mamá, Proveedor" />
-        </div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:0.9rem;">
-          <input type="checkbox" id="taskDone" /> Marcar como completado
-        </label>
-        <div class="modal-actions">
-          <button type="button" class="danger" id="deleteTaskBtn" style="display:none;">Eliminar</button>
-          <div style="display:flex;gap:8px;margin-left:auto;">
-            <button type="button" id="cancelBtn">Cancelar</button>
-            <button type="submit" class="primary">Guardar</button>
-          </div>
-        </div>
-      </form>
-    </dialog>
-
-    <dialog id="catDialog">
-      <form method="dialog" id="catForm">
-        <h2 style="margin:0 0 12px;font-size:1.1rem;">Nueva categoría</h2>
-        <div class="field">
-          <label for="catName">Nombre</label>
-          <input id="catName" type="text" required placeholder="Ej. Logística, Salud, Casa" />
-        </div>
-        <div class="field">
-          <label for="catColor">Color</label>
-          <input id="catColor" type="color" value="#2563eb" />
-        </div>
-        <div class="modal-actions">
-          <div style="display:flex;gap:8px;margin-left:auto;">
-            <button type="button" id="cancelCatBtn">Cancelar</button>
-            <button type="submit" class="primary">Crear</button>
-          </div>
-        </div>
-      </form>
-    </dialog>
-  </div>
+    <div class="err" id="msg"></div>
+  </form>
 
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-    const SUPABASE_URL = "https://lifmmsmjvgbfkofoaerz.supabase.co";
+    const SUPABASE_URL = "TU_PROJECT_URL_AQUI";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_qPrhRV1j6fYAOqAgfNQkVg_GEniYaV2";
-
     const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-    const defaultCategories = [
-      { name: "Trabajo", color: "#2563eb" },
-      { name: "Personal", color: "#16a34a" },
-      { name: "Trámites", color: "#d97706" },
-      { name: "Compras", color: "#db2777" }
-    ];
+    const msg = document.getElementById("msg");
 
-    let session = null;
-    let categories = [];
-    let tasks = [];
-    let activeCatFilter = "all";
-    let currentDate = new Date();
-    currentDate.setDate(1);
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) {
+      window.location.replace("./calendario.html");
+    }
 
-    const els = {
-      authView: document.getElementById("authView"),
-      appView: document.getElementById("appView"),
-      email: document.getElementById("emailInput"),
-      password: document.getElementById("passwordInput"),
-      authMsg: document.getElementById("authMsg"),
-      grid: document.getElementById("calendarGrid"),
-      monthTitle: document.getElementById("monthTitle"),
-      catBar: document.getElementById("categoriesBar"),
-      filterAssignee: document.getElementById("filterAssignee"),
-      filterStatus: document.getElementById("filterStatus"),
-      taskDialog: document.getElementById("taskDialog"),
-      taskForm: document.getElementById("taskForm"),
-      dialogTitle: document.getElementById("dialogTitle"),
-      taskId: document.getElementById("taskId"),
-      taskTitle: document.getElementById("taskTitle"),
-      taskDate: document.getElementById("taskDate"),
-      taskCat: document.getElementById("taskCat"),
-      taskAssignee: document.getElementById("taskAssignee"),
-      taskDone: document.getElementById("taskDone"),
-      deleteTaskBtn: document.getElementById("deleteTaskBtn"),
-      catDialog: document.getElementById("catDialog"),
-      catForm: document.getElementById("catForm"),
-      catName: document.getElementById("catName"),
-      catColor: document.getElementById("catColor"),
-      dbStatus: document.getElementById("dbStatus")
-    };
-
-    const fmtDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
-    async function syncSession(nextSession) {
-      session = nextSession;
-      if (!session) {
-        els.authView.hidden = false;
-        els.appView.hidden = true;
-        categories = [];
-        tasks = [];
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msg.textContent = "Verificando...";
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        msg.textContent = error.message;
         return;
       }
-      els.authView.hidden = true;
-      els.appView.hidden = false;
-      els.dbStatus.textContent = `Sesión activa: ${session.user.email}`;
-      await loadFromSupabase();
-      render();
-    }
+      window.location.replace("./calendario.html");
+    });
 
-    async function loadFromSupabase() {
-      const { data: catsData, error: catErr } = await supabase.from("categorias").select("*").order("name");
-      const { data: tasksData, error: taskErr } = await supabase.from("pendientes").select("*").order("date");
-      if (catErr || taskErr) {
-        els.dbStatus.textContent = `Error Supabase: ${(catErr || taskErr).message}`;
+    document.getElementById("signupBtn").addEventListener("click", async () => {
+      msg.textContent = "";
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      if (!email || !password) {
+        msg.textContent = "Escribe correo y contraseña primero.";
         return;
       }
-
-      if (!catsData || catsData.length === 0) {
-        const seed = defaultCategories.map(c => ({ id: crypto.randomUUID(), user_id: session.user.id, ...c }));
-        const { data: inserted } = await supabase.from("categorias").insert(seed).select();
-        categories = inserted || seed;
-      } else {
-        categories = catsData;
-      }
-
-      tasks = tasksData || [];
-    }
-
-    function renderCategories() {
-      els.catBar.innerHTML = "";
-      const allChip = document.createElement("button");
-      allChip.type = "button";
-      allChip.className = "cat-chip" + (activeCatFilter === "all" ? " active" : "");
-      allChip.textContent = "Todas";
-      allChip.onclick = () => { activeCatFilter = "all"; render(); };
-      els.catBar.appendChild(allChip);
-
-      els.taskCat.innerHTML = "";
-      categories.forEach(cat => {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "cat-chip" + (activeCatFilter === cat.id ? " active" : "");
-        chip.innerHTML = `<span class="cat-dot" style="background:${cat.color}"></span>${cat.name}`;
-        chip.onclick = () => { activeCatFilter = activeCatFilter === cat.id ? "all" : cat.id; render(); };
-        els.catBar.appendChild(chip);
-
-        const opt = document.createElement("option");
-        opt.value = cat.id;
-        opt.textContent = cat.name;
-        els.taskCat.appendChild(opt);
-      });
-    }
-
-    function renderAssigneesFilter() {
-      const current = els.filterAssignee.value;
-      const people = [...new Set(tasks.map(t => (t.assignee || "").trim()).filter(Boolean))];
-      els.filterAssignee.innerHTML = `<option value="all">Todos los responsables</option>`;
-      people.forEach(p => {
-        const opt = document.createElement("option");
-        opt.value = p;
-        opt.textContent = p;
-        els.filterAssignee.appendChild(opt);
-      });
-      els.filterAssignee.value = people.includes(current) ? current : "all";
-    }
-
-    function openTaskDialog(task = null, defaultDate = "") {
-      els.taskId.value = task ? task.id : "";
-      els.taskTitle.value = task ? task.title : "";
-      els.taskDate.value = task ? task.date : (defaultDate || fmtDate(new Date()));
-      els.taskCat.value = task ? task.category_id : (categories[0]?.id || "");
-      els.taskAssignee.value = task ? (task.assignee || "") : "";
-      els.taskDone.checked = task ? task.done : false;
-      els.dialogTitle.textContent = task ? "Editar pendiente" : "Nuevo pendiente";
-      els.deleteTaskBtn.style.display = task ? "inline-block" : "none";
-      els.taskDialog.showModal();
-    }
-
-    function render() {
-      renderCategories();
-      renderAssigneesFilter();
-
-      const year = currentDate.getFullYear(), month = currentDate.getMonth();
-      els.monthTitle.textContent = currentDate.toLocaleDateString("es-MX", { month: "long", year: "numeric" });
-      const offset = (new Date(year, month, 1).getDay() + 6) % 7;
-      const startDate = new Date(year, month, 1 - offset);
-      const todayStr = fmtDate(new Date());
-      const catMap = Object.fromEntries(categories.map(c => [c.id, c]));
-
-      els.grid.innerHTML = "";
-      for (let i = 0; i < 42; i++) {
-        const d = new Date(startDate); d.setDate(startDate.getDate() + i);
-        const dateStr = fmtDate(d);
-        const dayEl = document.createElement("div");
-        dayEl.className = "day" + (d.getMonth() !== month ? " other-month" : "") + (dateStr === todayStr ? " today" : "");
-
-        const head = document.createElement("div");
-        head.className = "day-head";
-        head.innerHTML = `<span>${d.getDate()}</span>`;
-        const addBtn = document.createElement("button");
-        addBtn.type = "button"; addBtn.className = "add-mini"; addBtn.textContent = "+";
-        addBtn.onclick = () => openTaskDialog(null, dateStr);
-        head.appendChild(addBtn);
-
-        const list = document.createElement("div");
-        list.className = "tasks";
-
-        tasks.filter(t => {
-          if (t.date !== dateStr) return false;
-          if (activeCatFilter !== "all" && t.category_id !== activeCatFilter) return false;
-          if (els.filterAssignee.value !== "all" && (t.assignee || "") !== els.filterAssignee.value) return false;
-          if (els.filterStatus.value === "pending" && t.done) return false;
-          if (els.filterStatus.value === "done" && !t.done) return false;
-          return true;
-        }).forEach(task => {
-          const cat = catMap[task.category_id] || { name: "General", color: "#2563eb" };
-          const item = document.createElement("div");
-          item.className = "task" + (task.done ? " done" : "");
-          item.style.borderLeftColor = cat.color;
-          item.style.background = `${cat.color}18`;
-
-          const top = document.createElement("div");
-          top.className = "task-top";
-          const cb = document.createElement("input");
-          cb.type = "checkbox"; cb.checked = task.done;
-          cb.onclick = async (e) => {
-            e.stopPropagation();
-            const { error } = await supabase.from("pendientes").update({ done: cb.checked }).eq("id", task.id);
-            if (!error) {
-              task.done = cb.checked;
-              render();
-            }
-          };
-          const title = document.createElement("span");
-          title.className = "task-title"; title.textContent = task.title;
-          top.append(cb, title);
-
-          const meta = document.createElement("div");
-          meta.className = "task-meta";
-          meta.innerHTML = `<span class="badge">${cat.name}</span>`;
-          if (task.assignee) meta.innerHTML += `<span class="badge">👤 ${task.assignee}</span>`;
-
-          item.append(top, meta);
-          item.onclick = () => openTaskDialog(task);
-          list.appendChild(item);
-        });
-
-        dayEl.append(head, list);
-        els.grid.appendChild(dayEl);
-      }
-    }
-
-    document.getElementById("loginBtn").onclick = async () => {
-      els.authMsg.textContent = "";
-      const { error } = await supabase.auth.signInWithPassword({
-        email: els.email.value.trim(),
-        password: els.password.value
-      });
-      if (error) els.authMsg.textContent = error.message;
-    };
-
-    document.getElementById("signupBtn").onclick = async () => {
-      els.authMsg.textContent = "";
-      const { error } = await supabase.auth.signUp({
-        email: els.email.value.trim(),
-        password: els.password.value
-      });
-      els.authMsg.textContent = error ? error.message : "Cuenta creada. Revisa tu correo si tienes confirmación activa.";
-    };
-
-    document.getElementById("logoutBtn").onclick = () => supabase.auth.signOut();
-    document.getElementById("prevMonth").onclick = () => { currentDate.setMonth(currentDate.getMonth() - 1); render(); };
-    document.getElementById("nextMonth").onclick = () => { currentDate.setMonth(currentDate.getMonth() + 1); render(); };
-    document.getElementById("todayBtn").onclick = () => { const n = new Date(); currentDate = new Date(n.getFullYear(), n.getMonth(), 1); render(); };
-    document.getElementById("openNewBtn").onclick = () => openTaskDialog();
-    document.getElementById("cancelBtn").onclick = () => els.taskDialog.close();
-    document.getElementById("openCatBtn").onclick = () => els.catDialog.showModal();
-    document.getElementById("cancelCatBtn").onclick = () => els.catDialog.close();
-    els.filterAssignee.onchange = render;
-    els.filterStatus.onchange = render;
-
-    els.catForm.onsubmit = async (e) => {
-      e.preventDefault();
-      const newCat = {
-        id: crypto.randomUUID(),
-        user_id: session.user.id,
-        name: els.catName.value.trim(),
-        color: els.catColor.value
-      };
-      if (!newCat.name) return;
-      const { error } = await supabase.from("categorias").insert(newCat);
-      if (error) { els.dbStatus.textContent = `Error: ${error.message}`; return; }
-      els.catName.value = "";
-      els.catDialog.close();
-      await loadFromSupabase();
-      render();
-    };
-
-    els.taskForm.onsubmit = async (e) => {
-      e.preventDefault();
-      const id = els.taskId.value;
-      const payload = {
-        id: id || crypto.randomUUID(),
-        user_id: session.user.id,
-        title: els.taskTitle.value.trim(),
-        date: els.taskDate.value,
-        category_id: els.taskCat.value || null,
-        assignee: els.taskAssignee.value.trim(),
-        done: els.taskDone.checked
-      };
-      if (!payload.title || !payload.date) return;
-      const res = id
-        ? await supabase.from("pendientes").update(payload).eq("id", id)
-        : await supabase.from("pendientes").insert(payload);
-      if (res.error) { els.dbStatus.textContent = `Error: ${res.error.message}`; return; }
-      els.taskDialog.close();
-      await loadFromSupabase();
-      render();
-    };
-
-    els.deleteTaskBtn.onclick = async () => {
-      const id = els.taskId.value;
-      const { error } = await supabase.from("pendientes").delete().eq("id", id);
-      if (error) { els.dbStatus.textContent = `Error: ${error.message}`; return; }
-      els.taskDialog.close();
-      await loadFromSupabase();
-      render();
-    };
-
-    const { data: { session: initial } } = await supabase.auth.getSession();
-    await syncSession(initial);
-    supabase.auth.onAuthStateChange((_event, next) => syncSession(next));
+      const { error } = await supabase.auth.signUp({ email, password });
+      msg.textContent = error ? error.message : "Cuenta creada. Revisa tu correo si tienes confirmación activa.";
+    });
   </script>
 </body>
 </html>
