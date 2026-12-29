@@ -72,7 +72,7 @@
     } catch (err) {
       msg.textContent = "No se pudo cargar Supabase: " + (err?.message || err);
     }
-
+    
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -112,6 +112,14 @@
         ? error.message
         : "Cuenta creada. Revisa tu correo si tienes confirmación activa.";
     });
+  
+    let redirecting = false;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session && !redirecting) {
+      redirecting = true;
+      window.location.replace("./calendario.html");
+    }
+    
   </script>
 </body>
 </html>
