@@ -138,10 +138,39 @@
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_qPrhRV1j6fYAOqAgfNQkVg_GEniYaV2";
     const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) {
+  let redirected = false;
+    let session = null;
+
+    function goLogin() {
+      if (redirected) return;
+      redirected = true;
       window.location.replace("./index.html");
     }
+
+    const { data: initialData } = await supabase.auth.getSession();
+    session = initialData.session;
+
+    if (!session) {
+      // Pequeña espera por si el token viene en el hash/almacenamiento al navegar
+      await new Promise((r) => setTimeout(r, 250));
+      const retry = await supabase.auth.getSession();
+      session = retry.data.session;
+    }
+
+    if (!session) {
+      goLogin();
+    }
+
+    supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (event === "SIGNED_OUT" || (!nextSession && event === "INITIAL_SESSION")) {
+        session = null;
+        goLogin();
+        return;
+      }
+      if (nextSession) {
+        session = nextSession;
+      }
+    });
 
     const defaultCategories = [
       { name: "Trabajo", color: "#2563eb" },
